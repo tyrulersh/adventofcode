@@ -32,15 +32,16 @@ part2 points = length $ toSegments points
 toSegments :: [Point] -> [Segment]
 toSegments ps = zip ps $ tail $ cycle ps
 
+-- determines clockwise orientation of the set of points
 orientation :: [Point] -> Orientation
 orientation ps = if totalRotation > 0 then Clockwise else CounterClockwise
   where segments = toSegments ps
-        pairs = zip segments $ tail $ cycle segments
-        rotations = map (uncurry degreeRotation) pairs
+        pairs = traceShowId $ zip segments $ tail $ cycle segments
+        rotations = traceShowId $ map (uncurry degreeRotation) pairs
         totalRotation = sum rotations
 
 degreeRotation :: Segment -> Segment -> Int
-degreeRotation (p,q) (p',q') = rotation' (direction (p `minus` q)) (direction (p `minus` q))
+degreeRotation (p,q) (p',q') = rotation' (direction (q `minus` p)) (direction (q' `minus` p'))
   where minus (x,y) (x',y') = (x-x',y-y')
         rotation' North North = 0
         rotation' East East = 0
@@ -59,7 +60,7 @@ degreeRotation (p,q) (p',q') = rotation' (direction (p `minus` q)) (direction (p
 -- one of the x or y must be zero
 direction :: Point -> Direction
 direction (x, y)
-  | y < 0 = South
-  | y > 0 = North
+  | y < 0 = North
+  | y > 0 = South
   | x < 0 = West
-  | otherwise = East
+  | x > 0 = East
