@@ -25,14 +25,15 @@ public class AppTest {
     @Builder
     private static class TestCase {
         private final String day;
+        private final String part;
         private final String useCase;
 
         public String inputName() {
-            return "io_test_cases/" + day + "/" + useCase + ".in.txt";
+            return "io_test_cases/" + day + "/" + part + "-" + useCase + ".in.txt";
         }
 
         public String expectedName() {
-            return "io_test_cases/" + day + "/" + useCase + ".expected.txt";
+            return "io_test_cases/" + day + "/" + part + "-" + useCase + ".expected.txt";
         }
     }
 
@@ -54,12 +55,12 @@ public class AppTest {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         System.setOut(new PrintStream(out));
 
-        App.main(new String[] {testcase.getDay()});
+        App.main(new String[] {testcase.getDay(), testcase.getPart()});
         String expectedOutput = Resources.toString(getResource(testcase.expectedName()), defaultCharset());
         assertThat(out.toString()).isEqualTo(expectedOutput);
     }
 
-    private static final Pattern TEST_CASE_PATTERN = Pattern.compile("^io_test_cases/(?<day>day\\d+)/(?<useCase>[^/]+).in.txt$");
+    private static final Pattern TEST_CASE_PATTERN = Pattern.compile("^io_test_cases/(?<day>day\\d+)/(?<part>part\\d+)-(?<useCase>[^/]+).in.txt$");
 
     static Stream<TestCase> getAllTestCases() throws IOException {
         ClassPath classPath = ClassPath.from(Thread.currentThread().getContextClassLoader());
@@ -67,6 +68,10 @@ public class AppTest {
                 .map(ClassPath.ResourceInfo::getResourceName)
                 .map(TEST_CASE_PATTERN::matcher)
                 .filter(Matcher::matches)
-                .map(matcher -> new TestCase(matcher.group("day"), matcher.group("useCase")));
+                .map(matcher -> TestCase.builder()
+                        .day(matcher.group("day"))
+                        .part(matcher.group("part"))
+                        .useCase(matcher.group("useCase"))
+                        .build());
     }
 }

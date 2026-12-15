@@ -8,7 +8,7 @@ import java.util.Scanner;
 public class App {
     private static final Application di = DaggerApplication.create();
     public static void main(String[] args) {
-        String name = args[0];
-        di.solvers().get(name).solve(new Scanner(System.in), System.out);
+        String day = args[0] + "." + args[1];
+        di.solvers().get(day).solve(new Scanner(System.in), System.out);
     }
 }

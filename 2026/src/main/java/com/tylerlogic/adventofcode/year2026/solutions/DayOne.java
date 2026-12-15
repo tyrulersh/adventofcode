@@ -1,18 +1,18 @@
 package com.tylerlogic.adventofcode.year2026.solutions;
 
 import com.tylerlogic.adventofcode.year2026.Solver;
-import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.Value;
 
 import javax.inject.Inject;
-import javax.inject.Singleton;
 import java.io.PrintStream;
 import java.util.*;
 import java.util.stream.Stream;
 
-@Singleton
-@NoArgsConstructor(onConstructor = @__(@Inject))
+@RequiredArgsConstructor(onConstructor = @__(@Inject))
 public class DayOne implements Solver {
+    private final boolean maxItems;
+
     @Override
     public void solve(Scanner in, PrintStream out) {
         Map<Integer, Integer> frequencies = new HashMap<>();
@@ -23,14 +23,15 @@ public class DayOne implements Solver {
     }
 
     private Stream<Integer> largest(int k, Map<Integer, Integer> frequencies) {
-        PriorityQueue<Frequency<Integer>> minHeap = new PriorityQueue<>(Comparator.comparingInt(Frequency::getFrequency));
+        Comparator<Frequency<Integer>> comparator = Comparator.comparingInt(Frequency::getFrequency);
+        PriorityQueue<Frequency<Integer>> heap = new PriorityQueue<>(maxItems ? comparator : comparator.reversed());
         frequencies.forEach((value, frequency) -> {
-            minHeap.add(new Frequency<>(value, frequency));
-            if (minHeap.size() > k) {
-                minHeap.remove();
+            heap.add(new Frequency<>(value, frequency));
+            if (heap.size() > k) {
+                heap.remove();
             }
         });
-        return minHeap.stream()
+        return heap.stream()
                 .map(Frequency::getValue);
     }
 
