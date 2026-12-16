@@ -8,6 +8,9 @@ import dagger.Provides;
 import dagger.multibindings.IntoMap;
 import dagger.multibindings.StringKey;
 
+import java.util.Comparator;
+import java.util.Optional;
+
 @Module
 public interface DependencyModule {
     @Provides
@@ -28,6 +31,22 @@ public interface DependencyModule {
     @IntoMap
     @StringKey("day2.part1")
     static Solver dayTwoPartOne() {
-        return new DayTwo("roygbv");
+        return new DayTwo("roygbv", Optional.empty());
+    }
+
+    @Provides
+    @IntoMap
+    @StringKey("day2.part2")
+    static Solver dayTwoPartTwo() {
+        Comparator<Character> sorter = Comparator.comparingInt(c -> switch (c) {
+            case 'r' -> 0;
+            case 'o' -> 5;
+            case 'y' -> 4;
+            case 'g' -> 3;
+            case 'b' -> 2;
+            case 'v' -> 1;
+            default -> throw new IllegalStateException("Character not in program language: " + c);
+        });
+        return new DayTwo("roygbv", Optional.of(sorter));
     }
 }

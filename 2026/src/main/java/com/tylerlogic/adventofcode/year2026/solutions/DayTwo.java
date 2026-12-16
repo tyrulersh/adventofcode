@@ -6,20 +6,29 @@ import lombok.RequiredArgsConstructor;
 import lombok.Value;
 
 import java.io.PrintStream;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Scanner;
+import java.util.*;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @RequiredArgsConstructor
 public class DayTwo implements Solver {
     private final String waypoints;
+    private final Optional<Comparator<Character>> programSorter;
     private final Supplier<Map<Path, Integer>> mapSupplier = Suppliers.memoize(this::resolvesAllDistances);
 
     @Override
     public void solve(Scanner in, PrintStream out) {
         int distance = 0;
-        char[] program = (waypoints.charAt(0) + in.next()).toCharArray();
+        Stream<Character> programInput = (waypoints.charAt(0) + in.next()).chars()
+                .mapToObj(c -> (char) c);
+        if (programSorter.isPresent()) {
+            programInput = programInput.sorted(programSorter.get());
+        }
+        char[] program = programInput
+                .map(String::valueOf)
+                .collect(Collectors.joining())
+                .toCharArray();
         for (int i = 0, j = 1; j < program.length; i++, j++) {
             distance += mapSupplier.get().get(new Path(program[i], program[j]));
         }
