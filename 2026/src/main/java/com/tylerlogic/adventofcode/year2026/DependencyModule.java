@@ -2,7 +2,7 @@ package com.tylerlogic.adventofcode.year2026;
 
 import com.tylerlogic.adventofcode.year2026.solutions.DayOne;
 import com.tylerlogic.adventofcode.year2026.solutions.DayTwo;
-import dagger.Binds;
+import com.tylerlogic.adventofcode.year2026.solutions.day3.DayThree;
 import dagger.Module;
 import dagger.Provides;
 import dagger.multibindings.IntoMap;
@@ -48,5 +48,12 @@ public interface DependencyModule {
             default -> throw new IllegalStateException("Character not in program language: " + c);
         });
         return new DayTwo("roygbv", Optional.of(sorter));
+    }
+
+    @Provides
+    @IntoMap
+    @StringKey("day3.part1")
+    static Solver dayThreePartOne() {
+        return new DayThree();
     }
 }
