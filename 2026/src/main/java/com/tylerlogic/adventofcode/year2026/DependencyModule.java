@@ -54,6 +54,13 @@ public interface DependencyModule {
     @IntoMap
     @StringKey("day3.part1")
     static Solver dayThreePartOne() {
-        return new DayThree();
+        return new DayThree(false);
+    }
+
+    @Provides
+    @IntoMap
+    @StringKey("day3.part2")
+    static Solver dayThreePartTwo() {
+        return new DayThree(true);
     }
 }

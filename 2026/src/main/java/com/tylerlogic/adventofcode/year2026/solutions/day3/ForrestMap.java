@@ -4,8 +4,8 @@ import lombok.Getter;
 import lombok.Value;
 
 import java.util.*;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+
+import static java.util.stream.Collectors.toSet;
 
 @Value
 public class ForrestMap {
@@ -14,15 +14,17 @@ public class ForrestMap {
     @Getter(lazy = true)
     Set<Point> trees = findTrees();
 
-    public Optional<Square> isSquare(Point p, int size, SquareOrigin origin) {
-        Translator translate = origin.translate(p);
-        Point one = translate.horizontally(size);
-        Point two = translate.vertically(size);
-        Point three = translate.diagonally(size);
-        boolean match = Stream.of(p, one, two, three)
-                .map(this::treeAt)
-                .allMatch(this::isTree);
-        return match ? Optional.of(new Square(p, one, two, three)) : Optional.empty();
+    public Optional<Square> isSquare(Point point, Point rotation) {
+        Set<Point> points = new HashSet<>();
+        Point p = point, r = rotation;
+        for (int i = 0; i < 4; i++, p = p.translate(r), r = r.rotate90()) {
+            points.add(p);
+        }
+        Set<Point> validPoints = points.stream()
+                .filter(this::contains)
+                .filter(x -> isTree(symbolAt(x)))
+                .collect(toSet());
+        return validPoints.size() == 4 ? Optional.of(new Square(validPoints)) : Optional.empty();
     }
 
     private Set<Point> findTrees() {
@@ -41,7 +43,7 @@ public class ForrestMap {
         return c == treeSymbol;
     }
 
-    private char treeAt(Point p) {
+    private char symbolAt(Point p) {
         return forrest[p.x()][p.y()];
     }
 
@@ -56,33 +58,13 @@ public class ForrestMap {
         Point bl;
         Point br;
 
-        public Square(Point x, Point y, Point a, Point b) {
-            List<Point> points = Stream.of(x, y, a, b).sorted().collect(Collectors.toList());
+        public Square(Set<Point> pointsSet) {
+            assert pointsSet.size() == 4;
+            List<Point> points = pointsSet.stream().sorted().toList();
             tl = points.get(0);
             tr = points.get(1);
             bl = points.get(2);
             br = points.get(3);
-        }
-    }
-
-    enum SquareOrigin {
-        // top left
-        TL(1, 1),
-        // top right
-        TR(-1, 1),
-        // bottom right
-        BR(-1, -1),
-        // bottom left
-        BL(1, -1);
-
-        private Point direction;
-
-        SquareOrigin(int x, int y) {
-            direction = new Point(x, y);
-        }
-
-        public Translator translate(Point p) {
-            return new Translator(p, direction);
         }
     }
 
@@ -93,27 +75,17 @@ public class ForrestMap {
             return new Point(x+a, y+b);
         }
 
+        Point translate(Point p) {
+            return translate(p.x, p.y);
+        }
+
+        Point rotate90() {
+            return new Point(-1*y, x);
+        }
+
         @Override
         public int compareTo(Point that) {
             return NATURAL_COMPARATOR.compare(this, that);
-        }
-    }
-
-    @Value
-    public static class Translator {
-        Point point;
-        Point direction;
-
-        public Point horizontally(int size) {
-            return point.translate(size*direction.x(), 0);
-        }
-
-        public Point vertically(int size) {
-            return point.translate(0, size*direction.y());
-        }
-
-        public Point diagonally(int size) {
-            return point.translate(size*direction.x(), size*direction.y());
         }
     }
 }
