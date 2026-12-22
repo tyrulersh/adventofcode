@@ -1,22 +1,29 @@
 package com.tylerlogic.adventofcode.year2026.solutions;
 
 import com.tylerlogic.adventofcode.year2026.Solver;
+import lombok.RequiredArgsConstructor;
 
 import java.io.PrintStream;
 import java.util.Scanner;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
+import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toSet;
 
+@RequiredArgsConstructor
 public class DayFour implements Solver {
     private static final char WILD = '?';
     private static final Predicate<Character> IS_WILD = c -> WILD == c;
 
+    private final boolean collapseLines;
+
     @Override
     public void solve(Scanner in, PrintStream out) {
-        int sum = in.tokens()
+        Stream<String> tokens = collapseLines ? Stream.of(in.tokens().collect(joining())) : in.tokens();
+        int sum = tokens
                 .mapToInt(this::shortestInstructionLength)
                 .sum();
         out.print(sum);
