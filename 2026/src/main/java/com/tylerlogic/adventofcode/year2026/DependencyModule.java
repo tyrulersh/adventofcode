@@ -1,5 +1,6 @@
 package com.tylerlogic.adventofcode.year2026;
 
+import com.tylerlogic.adventofcode.year2026.solutions.DayFour;
 import com.tylerlogic.adventofcode.year2026.solutions.DayOne;
 import com.tylerlogic.adventofcode.year2026.solutions.DayTwo;
 import com.tylerlogic.adventofcode.year2026.solutions.day3.DayThree;
@@ -62,5 +63,12 @@ public interface DependencyModule {
     @StringKey("day3.part2")
     static Solver dayThreePartTwo() {
         return new DayThree(true);
+    }
+
+    @Provides
+    @IntoMap
+    @StringKey("day4.part1")
+    static Solver dayFourPartOne() {
+        return new DayFour();
     }
 }
