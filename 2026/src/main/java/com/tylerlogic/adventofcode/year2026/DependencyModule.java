@@ -12,7 +12,10 @@ import dagger.multibindings.IntoMap;
 import dagger.multibindings.StringKey;
 
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
 
 @Module
 public interface DependencyModule {
@@ -82,9 +85,7 @@ public interface DependencyModule {
     }
 
     @Provides
-    @IntoMap
-    @StringKey("day5.part1")
-    static Solver dayFivePartOne() {
+    static ParserChainComponent parserChain() {
         ParserChainComponent parserChain = Append.parser();
         parserChain
                 .then(Backspace.parser())
@@ -92,6 +93,27 @@ public interface DependencyModule {
                 .then(Multiply.parser())
                 .then(Octal.parser())
                 .then(ReplaceDigit.parser());
-        return new DayFive(parserChain, 3);
+        return parserChain;
+    }
+
+    @Provides
+    @IntoMap
+    @StringKey("day5.part1")
+    static Solver dayFivePartOne(ParserChainComponent parserChain) {
+        return new DayFive(parserChain, node -> node.layer() > 3);
+    }
+
+    @Provides
+    @IntoMap
+    @StringKey("day5.part2")
+    static Solver dayFivePartTwo(ParserChainComponent parserChain) {
+        // Need to check seen values here to avoid *9, /9, *9, /9 types of sequences.
+        Set<Integer> seenValues = new HashSet<>();
+        Predicate<DayFive.Node> reachLimit = node -> {
+            boolean seenValue = seenValues.contains(node.value());
+            seenValues.add(node.value());
+            return seenValue || node.value() >= 10_000;
+        };
+        return new DayFive(parserChain, reachLimit);
     }
 }

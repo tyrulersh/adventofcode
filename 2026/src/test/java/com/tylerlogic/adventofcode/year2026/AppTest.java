@@ -94,6 +94,8 @@ public class AppTest {
         int day4part1I = 1;
         TestCase day5Part1 = TestCase.builder().day("day5").part("part1").build();
         int day5part1I = 1;
+        TestCase day5Part2 = TestCase.builder().day("day5").part("part2").build();
+        int day5part2I = 1;
         Stream<TestCase> manual = Stream.of(
                 day4Part1.withUseCase("example" + String.format("%02d", day4part1I))
                         .withInput("rgbrgbrgbr")
@@ -118,7 +120,10 @@ public class AppTest {
                         .withExpectedOutput("6"),
                 day5Part1.withUseCase("example" + String.format("%02d", day5part1I))
                         .withInput("[9] [*9] [/2] [1->9] [oct] [bksp]")
-                        .withExpectedOutput("4268")
+                        .withExpectedOutput("4268"),
+                day5Part2.withUseCase("example" + String.format("%02d", day5part2I))
+                        .withInput("[9] [*9] [/2] [1->9] [oct] [bksp]")
+                        .withExpectedOutput("35332647")
         );
         return Stream.concat(classpath, manual);
     }

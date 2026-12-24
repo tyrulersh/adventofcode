@@ -8,6 +8,7 @@ import lombok.experimental.Accessors;
 
 import java.io.PrintStream;
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.*;
@@ -15,7 +16,7 @@ import static java.util.stream.Collectors.*;
 @RequiredArgsConstructor
 public class DayFive implements Solver {
     private final ParserChainComponent parser;
-    private final int maxButtonPresses;
+    private final Predicate<Node> reachLimitCriteria;
 
     @Override
     public void solve(Scanner in, PrintStream out) {
@@ -42,11 +43,9 @@ public class DayFive implements Solver {
         Queue<Node> queue = Stream.of(root).collect(toCollection(LinkedList::new));
         while (!queue.isEmpty()) {
             Node node = queue.remove();
-            if (!visited.contains(node)) {
+            if (!visited.contains(node) && reachLimitCriteria.negate().test(node)) {
                 visited.add(node);
-                if (node.layer() != maxButtonPresses) {
-                    queue.addAll(getChildren(node, commands));
-                }
+                queue.addAll(getChildren(node, commands));
             }
         }
         return visited;
@@ -67,7 +66,7 @@ public class DayFive implements Solver {
     @Builder
     @EqualsAndHashCode(exclude = "pressedButtons")
     @Accessors(fluent = true)
-    private static class Node {
+    public static class Node {
         int layer;
         int value;
         @Singular
