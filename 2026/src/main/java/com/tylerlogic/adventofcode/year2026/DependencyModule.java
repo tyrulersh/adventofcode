@@ -4,6 +4,8 @@ import com.tylerlogic.adventofcode.year2026.solutions.DayFour;
 import com.tylerlogic.adventofcode.year2026.solutions.DayOne;
 import com.tylerlogic.adventofcode.year2026.solutions.DayTwo;
 import com.tylerlogic.adventofcode.year2026.solutions.day3.DayThree;
+import com.tylerlogic.adventofcode.year2026.solutions.day5.DayFive;
+import com.tylerlogic.adventofcode.year2026.solutions.day5.commands.*;
 import dagger.Module;
 import dagger.Provides;
 import dagger.multibindings.IntoMap;
@@ -77,5 +79,19 @@ public interface DependencyModule {
     @StringKey("day4.part2")
     static Solver dayFourPartTwo() {
         return new DayFour(true);
+    }
+
+    @Provides
+    @IntoMap
+    @StringKey("day5.part1")
+    static Solver dayFivePartOne() {
+        ParserChainComponent parserChain = Append.parser();
+        parserChain
+                .then(Backspace.parser())
+                .then(Divide.parser())
+                .then(Multiply.parser())
+                .then(Octal.parser())
+                .then(ReplaceDigit.parser());
+        return new DayFive(parserChain, 3);
     }
 }
