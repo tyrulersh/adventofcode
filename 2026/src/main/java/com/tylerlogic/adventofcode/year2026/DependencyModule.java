@@ -7,6 +7,7 @@ import com.tylerlogic.adventofcode.year2026.solutions.day3.DayThree;
 import com.tylerlogic.adventofcode.year2026.solutions.day5.DayFive;
 import com.tylerlogic.adventofcode.year2026.solutions.day5.commands.*;
 import com.tylerlogic.adventofcode.year2026.solutions.day6.DaySix;
+import dagger.Binds;
 import dagger.Module;
 import dagger.Provides;
 import dagger.multibindings.IntoMap;
@@ -118,10 +119,13 @@ public interface DependencyModule {
         return new DayFive(parserChain, reachLimit);
     }
 
-    @Provides
+    @Binds
     @IntoMap
     @StringKey("day6.part1")
-    static Solver daySixPartOne() {
-        return new DaySix();
-    }
+    Solver daySixPartOne(DaySix daySix);
+
+    @Binds
+    @IntoMap
+    @StringKey("day6.part2")
+    Solver daySixPartTwo(DaySix daySix);
 }
