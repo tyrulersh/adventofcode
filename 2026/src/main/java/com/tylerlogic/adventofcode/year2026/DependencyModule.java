@@ -7,17 +7,19 @@ import com.tylerlogic.adventofcode.year2026.solutions.day3.DayThree;
 import com.tylerlogic.adventofcode.year2026.solutions.day5.DayFive;
 import com.tylerlogic.adventofcode.year2026.solutions.day5.commands.*;
 import com.tylerlogic.adventofcode.year2026.solutions.day6.DaySix;
+import com.tylerlogic.adventofcode.year2026.solutions.day7.DaySeven;
+import com.tylerlogic.adventofcode.year2026.solutions.day7.transformation.PatternStrategy;
+import com.tylerlogic.adventofcode.year2026.solutions.day7.transformation.PatternTransformer;
+import com.tylerlogic.adventofcode.year2026.solutions.day7.transformation.PrologPredicateTransformer;
 import dagger.Binds;
 import dagger.Module;
 import dagger.Provides;
 import dagger.multibindings.IntoMap;
 import dagger.multibindings.StringKey;
 
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 
 @Module
 public interface DependencyModule {
@@ -128,4 +130,39 @@ public interface DependencyModule {
     @IntoMap
     @StringKey("day6.part2")
     Solver daySixPartTwo(DaySix daySix);
+
+    @Provides
+    static Map<Pattern, PrologPredicateTransformer> patternTransformerMap() {
+        Pattern fixedLocationPattern = Pattern.compile("(?<point>[A-Z]+) is at (?<x>\\d+),(?<y>\\d+)");
+        Pattern translationPattern = Pattern.compile("(?<target>[A-Z]+) is (?<x>[-+]\\d+),(?<y>[-+]\\d+) from (?<source>[A-Z]+)");
+        Pattern betweenPattern = Pattern.compile("(?<midpoint>[A-Z]+) is between (?<p>[A-Z]+) and (?<q>[A-Z]+)");
+        return Map.of(
+                fixedLocationPattern, PatternTransformer.builder()
+                        .pattern(fixedLocationPattern)
+                        .template("fixed_location(${point}, ${x}, ${y}).")
+                        .groupValueTransformer("point", String::toLowerCase)
+                        .build(),
+                translationPattern, PatternTransformer.builder()
+                        .pattern(translationPattern)
+                        .template("translation(${target}, ${x}, ${y}, ${source}).")
+                        .groupValueTransformer("source", String::toLowerCase)
+                        .groupValueTransformer("target", String::toLowerCase)
+                        .build(),
+                betweenPattern, PatternTransformer.builder()
+                        .pattern(betweenPattern)
+                        .template("between(${midpoint}, ${p}, ${q}).")
+                        .groupValueTransformer("midpoint", String::toLowerCase)
+                        .groupValueTransformer("p", String::toLowerCase)
+                        .groupValueTransformer("q", String::toLowerCase)
+                        .build()
+        );
+    }
+
+    @Binds
+    PrologPredicateTransformer predicateTransformer(PatternStrategy impl);
+
+    @Binds
+    @IntoMap
+    @StringKey("day7.part1")
+    Solver daySevenPartOne(DaySeven day);
 }

@@ -10,6 +10,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.*;
+import java.time.Duration;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -30,6 +32,11 @@ public class AppTest {
         private final String input = null;
         @Builder.Default
         private final String expectedOutput = null;
+        /**
+         * Indicates if the test case should execute or not, e.g. if the right environment exists.
+         */
+        @Builder.Default
+        Supplier<Boolean> executionProbe = () -> true;
 
         public InputStream input() {
             if (input != null) {
@@ -68,6 +75,10 @@ public class AppTest {
     @ParameterizedTest
     @MethodSource("getAllTestCases")
     public void allTestCases(TestCase testcase) {
+        if (!testcase.getExecutionProbe().get()) {
+            System.err.println("WARNING: Execution probe failed for case, skipping " + testcase);
+            return;
+        }
         System.setIn(testcase.input());
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -89,7 +100,11 @@ public class AppTest {
                         .day(matcher.group("day"))
                         .part(matcher.group("part"))
                         .useCase(matcher.group("useCase"))
-                        .build());
+                        .build())
+                .map(testcase ->
+                    testcase.getDay().equalsIgnoreCase("day7") && testcase.getPart().equalsIgnoreCase("part1")
+                            ? testcase.withExecutionProbe(new HasSwiProlog())
+                            : testcase);
         TestCase day4Part1 = TestCase.builder().day("day4").part("part1").build();
         int day4part1I = 1;
         TestCase day5Part1 = TestCase.builder().day("day5").part("part1").build();
@@ -123,8 +138,48 @@ public class AppTest {
                         .withExpectedOutput("4268"),
                 day5Part2.withUseCase("example" + String.format("%02d", day5part2I))
                         .withInput("[9] [*9] [/2] [1->9] [oct] [bksp]")
-                        .withExpectedOutput("35332647")
+                        .withExpectedOutput("35332647"),
+                TestCase.builder()
+                        .day("day7")
+                        .part("part1")
+                        .useCase("example1")
+                        .input("A is at 10606,13707\n" +
+                                "B is +17,-161 from A\n" +
+                                "C is -91,+60 from D\n" +
+                                "E is at 10379,13888\n" +
+                                "G is +0,-0 from H\n" +
+                                "SHOVEL is between F and C\n" +
+                                "F is at 9960,13817\n" +
+                                "D is between E and B")
+                        .expectedOutput("10185,13797")
+                        .executionProbe(new HasSwiProlog())
+                        .build()
         );
         return Stream.concat(classpath, manual);
+    }
+
+    private static class HasSwiProlog implements Supplier<Boolean> {
+        @Override
+        public Boolean get() {
+            String program = "swipl";
+            ProcessBuilder processBuilder = new ProcessBuilder().command(program, "--help");
+            Process process;
+            try {
+                process = processBuilder.start();
+            } catch (IOException e) {
+                if (e.getMessage().contains(program) && e.getMessage().contains("No such file or directory")) {
+                    System.err.println("WARNING: program not found '" + program + "'");
+                    return false;
+                }
+                throw new RuntimeException(e);
+            }
+            try {
+                process.waitFor(Duration.ofSeconds(10));
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+            int exitValue = process.exitValue();
+            return exitValue == 0;
+        }
     }
 }

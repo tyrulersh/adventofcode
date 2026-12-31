@@ -22,9 +22,9 @@ public class DayFive implements Solver {
     public void solve(Scanner in, PrintStream out) {
         Set<Command> commands = parseCommands(in);
         Set<Node> reachable = reachableNodes(Node.builder().layer(0).value(0).build(), commands);
-        reachable.stream()
-                .map(Node::toString)
-                .forEach(System.err::println);
+        //reachable.stream()
+        //        .map(Node::toString)
+        //        .forEach(System.err::println);
         Set<Integer> uniqueValues = reachable.stream()
                 .map(Node::value)
                 .collect(toSet());
